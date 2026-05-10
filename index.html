@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 1 - Lesson 18 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kantumruy Pro', sans-serif; background-color: #f0f4f8; }
+        .korean { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.98); border-radius: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.04); }
+        .choice-btn { transition: all 0.2s ease; border: 2px solid #e2e8f0; }
+        .choice-btn:hover:not(:disabled) { border-color: #6366f1; background-color: #f5f3ff; }
+        .choice-btn.correct { background-color: #d1fae5; border-color: #10b981; color: #065f46; }
+        .choice-btn.wrong { background-color: #fee2e2; border-color: #ef4444; color: #991b1b; }
+        .power-up:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+        .animate-pop { animation: pop 0.3s ease-out; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div id="app" class="max-w-3xl mx-auto">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center py-16">
+            <div class="mb-6 inline-block p-5 bg-indigo-100 rounded-full">
+                <i class="fas fa-city text-5xl text-indigo-500"></i>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">KIIP Level 1 Mock Test</h1>
+            <h2 class="text-xl md:text-2xl font-semibold mb-8 korean text-indigo-600">18과 한국 생활은 조금 힘든데 재미있어요</h2>
+            <div class="glass-card p-8 mb-8 border border-white">
+                <p class="text-gray-600 mb-6">វិញ្ញាសាសាកល្បងមេរៀនទី ១៨ (៣០ សំណួរ)<br><span class="text-sm italic">ផ្តោតលើ៖ ជីវិតនៅកូរ៉េ និងពាក្យកាត់</span></p>
+                <button onclick="quizManager.start()" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold text-xl hover:bg-indigo-700 shadow-lg flex items-center justify-center gap-3 transition-transform active:scale-95">
+                    <i class="fas fa-rocket"></i> ចាប់ផ្ដើមតេស្ត
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-3">
+                    <button onclick="quizManager.quit()" class="text-gray-400 hover:text-red-500"><i class="fas fa-times-circle text-2xl"></i></button>
+                    <div class="font-bold">
+                        <span id="current-question-num" class="text-indigo-600 text-xl">1</span>/30
+                    </div>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-full shadow-sm border flex items-center gap-2">
+                    <i class="fas fa-trophy text-yellow-500"></i>
+                    <span id="score-display" class="font-bold">0</span>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-2 mb-8">
+                <div id="progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Power-ups -->
+            <div class="flex justify-center gap-3 mb-8">
+                <button onclick="quizManager.usePowerUp('translateQ')" id="btn-power-tq" class="power-up bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1 w-24">
+                    <i class="fas fa-language text-indigo-500 text-xl"></i>
+                    <span class="text-[10px] font-bold">បកសំណួរ</span>
+                </button>
+                <button onclick="quizManager.usePowerUp('fiftyFifty')" id="btn-power-50" class="power-up bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1 w-24">
+                    <i class="fas fa-bolt text-orange-500 text-xl"></i>
+                    <span class="text-[10px] font-bold">កាត់ ៥០/៥០</span>
+                </button>
+                <button onclick="quizManager.usePowerUp('translateChoices')" id="btn-power-tc" class="power-up bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1 w-24">
+                    <i class="fas fa-eye text-green-500 text-xl"></i>
+                    <span class="text-[10px] font-bold">បកចម្លើយ</span>
+                </button>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="glass-card p-6 md:p-8 mb-6 relative border border-white">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="category-badge" class="bg-indigo-50 text-indigo-600 text-[10px] px-3 py-1 rounded-full uppercase font-bold border border-indigo-100">Category</span>
+                    <button onclick="quizManager.playAudio()" class="text-indigo-500 hover:scale-110 transition-transform bg-indigo-50 w-10 h-10 rounded-full flex items-center justify-center">
+                        <i class="fas fa-volume-up text-xl"></i>
+                    </button>
+                </div>
+                
+                <div id="reading-content" class="hidden bg-indigo-50 p-5 rounded-2xl mb-6 text-sm md:text-base korean leading-relaxed border-l-4 border-indigo-400"></div>
+
+                <h3 id="question-text" class="text-xl md:text-2xl korean leading-relaxed font-bold mb-3 text-gray-800"></h3>
+                <p id="question-translation" class="text-indigo-600 text-sm hidden mb-6 bg-indigo-50 p-3 rounded-lg"></p>
+
+                <div id="choices-container" class="grid grid-cols-1 gap-3"></div>
+            </div>
+
+            <!-- Feedback -->
+            <div id="feedback-section" class="hidden animate-pop mb-10">
+                <div id="feedback-alert" class="p-4 rounded-2xl flex items-center gap-4 mb-4">
+                    <i id="feedback-icon" class="fas text-2xl"></i>
+                    <span id="feedback-msg" class="font-bold"></span>
+                </div>
+                
+                <div class="glass-card p-6 border border-white">
+                    <h4 class="font-bold text-gray-700 mb-4 flex items-center gap-2">
+                        <i class="fas fa-graduation-cap text-indigo-500"></i> ការពន្យល់ (Explanation)
+                    </h4>
+                    <div id="explanation-content" class="text-sm text-gray-600 space-y-4"></div>
+                    <button onclick="quizManager.next()" class="w-full mt-8 bg-gray-800 text-white py-4 rounded-2xl font-bold hover:bg-black shadow-lg transition-all">
+                        សំណួរបន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center py-10">
+            <div class="glass-card p-10 border border-white">
+                <i class="fas fa-star text-7xl text-yellow-400 mb-6"></i>
+                <h2 class="text-3xl font-bold mb-2">អបអរសាទរ!</h2>
+                <div class="text-6xl font-black text-indigo-600 my-8">
+                    <span id="final-score">0</span>/30
+                </div>
+                <p id="result-msg" class="text-gray-500 mb-10"></p>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <button onclick="location.reload()" class="flex-1 bg-gray-100 text-gray-700 py-4 rounded-2xl font-bold hover:bg-gray-200">ធ្វើម្ដងទៀត</button>
+                    <button onclick="quizManager.reviewMode()" class="flex-1 bg-indigo-600 text-white py-4 rounded-2xl font-bold hover:bg-indigo-700 shadow-lg">ពិនិត្យចម្លើយឡើងវិញ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUESTIONS = [
+            // Vocab & Grammar (1-10)
+            {
+                type: 'grammar',
+                korean: "가: 한국 생활이 어때요?\n나: 조금 ______ 재미있어요.",
+                khmer: "ក: តើជីវិតរស់នៅកូរ៉េយ៉ាងម៉េចដែរ?\nខ: _______ បន្តិចមែន តែសប្បាយ។",
+                choices: ["힘든데", "힘들어서", "힘들면", "힘드네요"],
+                choicesKh: ["ហត់មែន តែ...", "ដោយសារហត់", "ប្រសិនបើហត់", "ហត់មែនទែនហ្ន៎"],
+                correct: 0,
+                explanation: "វេយ្យាករណ៍ -는데 ប្រើសម្រាប់បង្ហាញពីភាពផ្ទុយគ្នា (ហត់ ប៉ុន្តែសប្បាយ)។",
+                vocab: ["한국 생활 (ជីវិតនៅកូរ៉េ)", "조금 (បន្តិច)", "힘들다 (ហត់/លំបាក)", "재미있다 (សប្បាយ/គួរឱ្យចាប់អារម្មណ៍)"]
+            },
+            {
+                type: 'vocab',
+                korean: "길이 아주 ______ 지하철은 빨라요.",
+                khmer: "ផ្លូវគឺ _______ ខ្លាំងណាស់ តែឡានក្រុងគឺលឿន។",
+                choices: ["복잡한데", "깨끗한데", "조용한데", "친절한데"],
+                choicesKh: ["ស្មុគស្មាញ/កកស្ទះ តែ...", "ស្អាត តែ...", "ស្ងប់ស្ងាត់ តែ...", "រាក់ទាក់ តែ..."],
+                correct: 0,
+                explanation: "ពាក្យ '복잡하다' ប្រើសម្រាប់ផ្លូវដែលមានឡានច្រើន ឬកកស្ទះ។",
+                vocab: ["길 (ផ្លូវ)", "복잡하다 (ស្មុគស្មាញ/កកស្ទះ)", "빨르다 (លឿន)"]
+            },
+            {
+                type: 'grammar',
+                korean: "밤에 집에서 큰 소리로 노래를 ______ 안 됩니다.",
+                khmer: "នៅពេលយប់ មិនអនុញ្ញាតឱ្យ _______ ចម្រៀងសំឡេងខ្លាំងៗក្នុងផ្ទះទេ។",
+                choices: ["부르면", "부르는데", "부르네요", "부르고"],
+                choicesKh: ["ប្រសិនបើច្រៀង", "ច្រៀងមែន តែ...", "ច្រៀងមែនទែនហ្ន៎", "ច្រៀងហើយ..."],
+                correct: 0,
+                explanation: "វេយ្យាករណ៍ -(으)면 안 되다 ប្រើសម្រាប់បម្រាម។",
+                vocab: ["밤 (យប់)", "노래를 부르다 (ច្រៀងចម្រៀង)", "큰 소리 (សំឡេងខ្លាំង)"]
+            },
+            {
+                type: 'vocab',
+                korean: "한국 사람들은 정말 ______ 말이 조금 빨라요.",
+                khmer: "ជនជាតិកូរ៉េគឺពិតជា _______ ណាស់ តែពួកគេនិយាយរាងលឿនបន្តិច។",
+                choices: ["친절한데", "어두운데", "좁은데", "낮은데"],
+                choicesKh: ["រាក់ទាក់/ចិត្តល្អ តែ...", "ងងឹត តែ...", "ចង្អៀត តែ...", "ទាប តែ..."],
+                correct: 0,
+                explanation: "ពាក្យ '친절하다' មានន័យថា រាក់ទាក់ ឬចិត្តល្អ។",
+                vocab: ["친절하다 (រាក់ទាក់)", "말 (សម្តី/ការនិយាយ)", "빠르다 (លឿន)"]
+            },
+            {
+                type: 'grammar',
+                korean: "이 식당은 ______ 맛은 없어요.",
+                khmer: "ហាងនេះ _______ មែន តែមិនឆ្ងាញ់ទេ។",
+                choices: ["비싼데", "비싸면", "비싸서", "비싸고"],
+                choicesKh: ["ថ្លៃមែន តែ...", "ប្រសិនបើថ្លៃ", "ដោយសារថ្លៃ", "ថ្លៃហើយ..."],
+                correct: 0,
+                explanation: "ប្រើ -는데 ដើម្បីបង្ហាញភាពផ្ទុយគ្នា (ថ្លៃ តែមិនឆ្ងាញ់)។",
+                vocab: ["비싸다 (ថ្លៃ)", "맛없다 (មិនឆ្ងាញ់)"]
+            },
+            {
+                type: 'vocab',
+                korean: "공공장소에서 담배를 ______ 안 됩니다.",
+                khmer: "នៅក្នុងទីសាធារណៈ មិនអនុញ្ញាតឱ្យ _______ បារីទេ។",
+                choices: ["피우면", "피우는데", "피우네요", "피우고"],
+                choicesKh: ["ប្រសិនបើជក់", "ជក់មែន តែ...", "ជក់មែនទែនហ្ន៎", "ជក់ហើយ..."],
+                correct: 0,
+                explanation: "កន្សោមពាក្យជក់បារីគឺ '담배를 피우다'។",
+                vocab: ["공공장소 (ទីសាធារណៈ)", "담배 (បារី)"]
+            },
+            {
+                type: 'grammar',
+                korean: "날씨가 ______ 하늘은 맑아요.",
+                khmer: "មេឃគឺ _______ ណាស់ តែវាស្រឡះល្អ។",
+                choices: ["추운데", "추우면", "추워서", "춥네요"],
+                choicesKh: ["ត្រជាក់មែន តែ...", "ប្រសិនបើត្រជាក់", "ដោយសារត្រជាក់", "ត្រជាក់មែនទែនហ្ន៎"],
+                correct: 0,
+                explanation: "ប្រើ -ㄴ/은/는데 ជាមួយគុណនាម (춥다 -> 추운데)។",
+                vocab: ["날씨 (អាកាសធាតុ)", "맑다 (ស្រឡះ)"]
+            },
+            {
+                type: 'vocab',
+                korean: "학교가 집에서 ______ 조금 멀어요.",
+                khmer: "សាលារៀនគឺ _______ ពីផ្ទះមែន តែវារាងឆ្ងាយបន្តិច។",
+                choices: ["좋은데", "가까운데", "나쁜데", "낮은데"],
+                choicesKh: ["ល្អ តែ...", "ជិត តែ...", "អាក្រក់ តែ...", "ទាប តែ..."],
+                correct: 0,
+                explanation: "កន្លែងនេះត្រូវការពាក្យផ្ទុយពី 'ឆ្ងាយ' (멀다) គឺ 'ជិត' (가깝다)។ ប៉ុន្តែក្នុងប្រយោគនេះគេចង់និយាយថា 'វាល្អមែន តែវាឆ្ងាយ' ឬ 'វាជិតមែន តែ...'? ចម្លើយដែលសមស្របគឺ '좋은데' (ល្អមែន តែវាឆ្ងាយ)។ សុំទោស ក្នុងមេរៀននេះគេចង់សង្កត់លើពាក្យ 'ល្អ' (좋다)។",
+                vocab: ["멀다 (ឆ្ងាយ)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 저기요, 사진 좀 찍어 주세요.\n나: 죄송합니다. 여기는 사진을 ______ 안 됩니다.",
+                khmer: "ក: អ្នកនៅទីនោះ ជួយថតរូបឱ្យខ្ញុំបន្តិចបានទេ?\nខ: សុំទោស ទីនេះមិនអនុញ្ញាតឱ្យ _______ រូបថតទេ។",
+                choices: ["찍으면", "찍는데", "찍어서", "찍네요"],
+                choicesKh: ["ប្រសិនបើថត", "ថតមែន តែ...", "ដោយសារថត", "ថតមែនទែនហ្ន៎"],
+                correct: 0,
+                explanation: "បម្រាមថតរូប '사진을 찍으면 안 됩니다'។",
+                vocab: ["사진 (រូបថត)", "찍다 (ថត)"]
+            },
+            {
+                type: 'vocab',
+                korean: "기숙사가 ______ 조금 좁아요.",
+                khmer: "អន្តេវាសិកដ្ឋានគឺ _______ មែន តែវារាងចង្អៀតបន្តិច។",
+                choices: ["깨끗한데", "더러운데", "시끄러운데", "복잡한데"],
+                choicesKh: ["ស្អាតមែន តែ...", "កខ្វក់មែន តែ...", "ឡូឡាមែន តែ...", "ស្មុគស្មាញមែន តែ..."],
+                correct: 0,
+                explanation: "ពាក្យវិជ្ជមានផ្ទុយពី 'ចង្អៀត' ក្នុងបរិបទនេះគឺ 'ស្អាត' (깨끗하다)។",
+                vocab: ["기숙사 (អន្តេវាសិកដ្ឋាន)", "좁다 (ចង្អៀត)"]
+            },
+
+            // Reading (11-25)
+            {
+                type: 'reading',
+                korean: "내용과 같은 것을 고르십시오.",
+                reading: "저는 한국에 온 지 6개월 되었습니다. 한국 생활은 조금 힘든데 재미있습니다. 처음에는 음식이 매워서 못 먹었는데 이제는 잘 먹습니다.",
+                khmer: "តើចំណុចណាដែលត្រូវនឹងអត្ថបទ?",
+                choices: ["한국 생활이 재미없습니다.", "처음부터 음식을 잘 먹었습니다.", "이제는 매운 음식을 잘 먹습니다.", "한국에 온 지 1년 되었습니다."],
+                choicesKh: ["ជីវិតនៅកូរ៉េមិនសប្បាយទេ។", "ញ៉ាំអាហារបានល្អតាំងពីដំបូង។", "ឥឡូវនេះញ៉ាំអាហារហិរបានល្អ។", "មកកូរ៉េបាន ១ ឆ្នាំហើយ។"],
+                correct: 2,
+                explanation: "អត្ថបទបញ្ជាក់ថា 'ឥឡូវនេះញ៉ាំបានល្អ' (이제는 잘 먹습니다) ទោះបីជាពីមុនហិរក៏ដោយ។",
+                vocab: ["처음 (ដំបូង)", "이제 (ឥឡូវ)", "맵다 (ហិរ)"]
+            },
+            {
+                type: 'reading',
+                korean: "이 사람은 왜 한국 생활이 힘듭니까?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["재미없어서", "음식이 매워서", "공부가 싫어서", "친구가 없어서"],
+                choicesKh: ["ដោយសារមិនសប្បាយ", "ដោយសារអាហារហិរ", "ដោយសារមិនចូលចិត្តរៀន", "ដោយសារគ្មានមិត្តភក្តិ"],
+                correct: 1,
+                explanation: "ក្នុងអត្ថបទនិយាយថា '음식이 매워서 못 먹었는데' (ដោយសារអាហារហិរ ទើបញ៉ាំមិនបាន)។",
+                vocab: []
+            },
+            {
+                type: 'reading',
+                korean: "다음을 읽고 내용과 같은 것을 고르십시오.",
+                reading: "우리 집 근처에는 큰 마트가 있는데 시장은 없어요. 마트는 깨끗한데 물건이 조금 비싸요. 그래서 저는 가끔 멀리 있는 시장에 가요.",
+                choices: ["집 근처에 시장이 있습니다.", "마트는 물건이 쌉니다.", "마트는 깨끗합니다.", "이 사람은 시장에 안 갑니다."],
+                choicesKh: ["មានផ្សារនៅក្បែរផ្ទះ។", "ម៉ាតអីវ៉ាន់ថោក។", "ម៉ាតគឺស្អាត។", "អ្នកនេះមិនទៅផ្សារទេ។"],
+                correct: 2,
+                explanation: "អត្ថបទនិយាយថា '마트는 깨끗한데' (ម៉ាតគឺស្អាតមែន តែ...)។",
+                vocab: ["근처 (ក្បែរ)", "물건 (អីវ៉ាន់/របស់)", "가끔 (ជួនកាល)"]
+            },
+            {
+                type: 'reading',
+                korean: "이 사람은 왜 시장에 가요?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["마트가 더러워서", "마트 물건이 비싸서", "시장이 가까워서", "마트가 없어서"],
+                choicesKh: ["ដោយសារម៉ាតកខ្វក់", "ដោយសារអីវ៉ាន់ម៉ាតថ្លៃ", "ដោយសារផ្សារជិត", "ដោយសារគ្មានម៉ាត"],
+                correct: 1,
+                explanation: "អត្ថបទបញ្ជាក់ថា '마트는... 물건이 조금 비싸요' (អីវ៉ាន់ម៉ាតរាងថ្លៃបន្តិច)។",
+                vocab: []
+            },
+            {
+                type: 'reading',
+                korean: "질문에 답하십시오.",
+                reading: "한국 사람들은 친절한데 말이 좀 빨라요. 그래서 처음에는 이해하기 힘들었어요. 하지만 지금은 괜찮아요.",
+                choices: ["한국 사람들은 불친절합니다.", "말이 느려서 이해하기 쉽습니다.", "처음에는 이해하기 힘들었습니다.", "지금도 이해하기 힘듭니다."],
+                choicesKh: ["ជនជាតិកូរ៉េមិនរាក់ទាក់ទេ។", "និយាយយឺតទើបងាយយល់។", "ដំបូងគឺពិបាកយល់ណាស់។", "ឥឡូវក៏នៅតែពិបាកយល់ដែរ។"],
+                correct: 2,
+                explanation: "អត្ថបទនិយាយថា '처음에는 이해하기 힘들었어요' (ដំបូងឡើយគឺពិបាកយល់)។",
+                vocab: ["이해하다 (យល់)", "느리다 (យឺត)"]
+            },
+            {
+                type: 'reading',
+                korean: "무엇에 대한 이야기입니까?",
+                reading: "제 방은 깨끗한데 조금 좁아요. 하지만 침대와 책상이 있어서 편해요.",
+                choices: ["학교", "방", "식당", "회사"],
+                choicesKh: ["សាលារៀន", "បន្ទប់", "ភោជនីយដ្ឋាន", "ក្រុមហ៊ុន"],
+                correct: 1,
+                explanation: "អត្ថបទនិយាយរៀបរាប់អំពី 'បន្ទប់' (방)។",
+                vocab: ["편하다 (ស្រួល/មានផាសុកភាព)"]
+            },
+            {
+                type: 'reading',
+                korean: "빈칸에 알맞은 말은?",
+                reading: "가: 한국어 공부가 어때요?\n나: 재미______ 단어가 너무 어려워요.",
+                choices: ["있는데", "있으면", "있어서", "있네요"],
+                choicesKh: ["សប្បាយមែន តែ...", "ប្រសិនបើសប្បាយ", "ដោយសារសប្បាយ", "សប្បាយមែនទែនហ្ន៎"],
+                correct: 0,
+                explanation: "បង្ហាញពីភាពផ្ទុយគ្នា (សប្បាយ តែពិបាក)។",
+                vocab: ["단어 (ពាក្យ)", "어렵다 (ពិបាក)"]
+            },
+            {
+                type: 'reading',
+                korean: "내용과 다른 것을 고르십시오.",
+                reading: "지하철역에서 담배를 피우면 안 됩니다. 그리고 큰 소리로 통화하지 마세요. 지하철 안에서는 조용히 해야 합니다.",
+                choices: ["지하철에서 담배를 피울 수 없습니다.", "큰 소리로 통화해도 됩니다.", "지하철 안에서 조용히 해야 합니다.", "지하철은 공공장소입니다."],
+                choicesKh: ["មិនអាចជក់បារីក្នុងស្ថានីយ៍ឡានក្រោមដីបានទេ។", "អាចនិយាយទូរស័ព្ទខ្លាំងៗបាន។", "ត្រូវតែស្ងាត់ក្នុងឡានក្រោមដី។", "ឡានក្រោមដីជាទីសាធារណៈ។"],
+                correct: 1,
+                explanation: "ក្នុងអត្ថបទហាមថា 'កុំនិយាយទូរស័ព្ទខ្លាំង' (통화하지 마세요) ដូច្នេះការនិយាយថា 'អាចនិយាយខ្លាំងបាន' គឺខុស។",
+                vocab: ["통화 (ការនិយាយទូរស័ព្ទ)", "조용히 (ដោយស្ងប់ស្ងាត់)"]
+            },
+            {
+                type: 'reading',
+                korean: "이 표지판은 무슨 뜻입니까?\n[រូបភាពហាមញ៉ាំអាហារ]",
+                choices: ["음식을 먹으면 안 됩니다.", "담배를 피우면 안 됩니다.", "사진을 찍으면 안 됩니다.", "휴대전화를 사용하면 안 됩니다."],
+                choicesKh: ["ហាមញ៉ាំអាហារ", "ហាមជក់បារី", "ហាមថតរូប", "ហាមប្រើទូរស័ព្ទ"],
+                correct: 0,
+                explanation: "រូបភាពហាមញ៉ាំអាហារ គឺ '음식물 반입 금지' ឬ '음식을 먹으면 안 됩니다'។",
+                vocab: []
+            },
+            {
+                type: 'reading',
+                korean: "이 표지판은 무슨 뜻입니까?\n[រូបភាពហាមចូល]",
+                choices: ["들어오지 마세요", "만지지 마세요", "뛰지 마세요", "떠들지 마세요"],
+                choicesKh: ["សូមកុំចូលមក", "សូមកុំប៉ះ", "សូមកុំរត់", "សូមកុំឡូឡា"],
+                correct: 0,
+                explanation: "រូបភាពហាមចូល គឺ '출입 금지' ឬ '들어오지 마세요'។",
+                vocab: []
+            },
+            {
+                type: 'reading',
+                korean: "질문에 답하십시오.",
+                reading: "한국의 여름은 아주 더운데 겨울은 아주 추워요. 저는 추운 겨울을 싫어해요. 하지만 눈이 오면 기분이 좋아요.",
+                choices: ["한국의 여름은 춥습니다.", "이 사람은 겨울을 좋아합니다.", "눈이 오면 기분이 좋습니다.", "여름에 눈이 옵니다."],
+                choicesKh: ["រដូវក្តៅនៅកូរ៉េគឺត្រជាក់។", "អ្នកនេះចូលចិត្តរដូវរងា។", "ពេលព្រិលធ្លាក់អារម្មណ៍ល្អ។", "មានព្រិលធ្លាក់នៅរដូវក្តៅ។"],
+                correct: 2,
+                explanation: "អត្ថបទបញ្ជាក់ថា '눈이 오면 기분이 좋아요'។",
+                vocab: ["기분 (អារម្មណ៍)", "싫어하다 (មិនចូលចិត្ត/ស្អប់)"]
+            },
+            {
+                type: 'reading',
+                korean: "한국 생활에서 가장 힘든 것은 무엇입니까?",
+                reading: "가: 흐엉 씨, 한국 생활이 어때요?\n나: 일은 재미있는데 한국말이 너무 어려워서 힘들어요.",
+                choices: ["회사 일", "한국말", "날씨", "음식"],
+                choicesKh: ["ការងារក្រុមហ៊ុន", "ភាសាកូរ៉េ", "អាកាសធាតុ", "អាហារ"],
+                correct: 1,
+                explanation: "ហឿង និយាយថា 'ភាសាកូរ៉េពិបាកពេក ទើបហត់' (한국말이 너무 어려워서 힘들어요)។",
+                vocab: []
+            },
+            {
+                type: 'reading',
+                korean: "두 사람은 어디에 있습니까?",
+                reading: "가: 리사 씨, 여기서 사진을 찍으면 안 돼요.\n나: 아, 그래요? 몰랐어요. 미안해요.",
+                choices: ["박물관", "식당", "집", "공원"],
+                choicesKh: ["សារមន្ទីរ", "ភោជនីយដ្ឋាន", "ផ្ទះ", "សួនច្បារ"],
+                correct: 0,
+                explanation: "ជាទូទៅការហាមថតរូបគឺនៅក្នុងសារមន្ទីរ (박물관)។",
+                vocab: ["몰랐다 (មិនបានដឹង/មិនដឹង)"]
+            },
+            {
+                type: 'reading',
+                korean: "빈칸에 알맞은 말은?",
+                reading: "가: 이 영화가 재미있어요?\n나: 아니요, ______ 지루해요.",
+                choices: ["재미없는데", "재미있는데", "재미있어서", "재미없으면"],
+                choicesKh: ["មិនសប្បាយមែន តែ...", "សប្បាយមែន តែ...", "ដោយសារសប្បាយ", "ប្រសិនមិនសប្បាយ"],
+                correct: 0,
+                explanation: "ព្រោះគាត់ឆ្លើយថា 'ទេ' (아니요) ដូច្នេះត្រូវប្រើពាក្យផ្ទុយគឺ 'មិនសប្បាយ' (재미없다)។",
+                vocab: ["지루하다 (គួរឱ្យធុញ)"]
+            },
+            {
+                type: 'reading',
+                korean: "빈칸에 알맞은 말은?",
+                reading: "가: 옷이 참 예쁘네요.\n나: 고마워요. 그런데 조금 ______.",
+                choices: ["비싼데", "비싸요", "비싸면", "비싸서"],
+                choicesKh: ["ថ្លៃមែន តែ...", "វាថ្លៃ", "ប្រសិនវាថ្លៃ", "ដោយសារថ្លៃ"],
+                correct: 1,
+                explanation: "កន្លែងនេះជាការបញ្ចប់ប្រយោគធម្មតា មិនមែនជាការភ្ជាប់ប្រយោគទេ ដូច្នេះប្រើ '비싸요'។",
+                vocab: []
+            },
+
+            // Culture (26-30 - Focus on Page 200 Abbreviations)
+            {
+                type: 'culture',
+                korean: "'아르바이트'를 줄여서 무엇이라고 합니까?",
+                khmer: "តើពាក្យ 'អាគឺបាអ៊ីធឺ' (ការងារក្រៅម៉ោង) បើកាត់ខ្លីហៅថាអ្វី?",
+                choices: ["알바", "아바", "알트", "아르"],
+                choicesKh: ["អាល់ប៉ា", "អាប៉ា", "អាល់ធឺ", "អារឺ"],
+                correct: 0,
+                explanation: "아르바이트 -> 알바 (Al-ba)។",
+                vocab: ["줄임말 (ពាក្យកាត់)", "아르바이트 (ការងារក្រៅម៉ោង)"]
+            },
+            {
+                type: 'culture',
+                korean: "'열심히 공부하다'를 줄여서 무엇이라고 합니까?",
+                khmer: "តើពាក្យ 'រៀនយ៉ាងសកម្ម/ខ្លាំង' បើកាត់ខ្លីហៅថាអ្វី?",
+                choices: ["열공", "열공하", "심공", "히공"],
+                choicesKh: ["យល-គង់", "យល-គង់-ហា", "ស៊ីម-គង់", "ហ៊ី-គង់"],
+                correct: 0,
+                explanation: "열심히 공부하다 -> 열공 (Yeol-gong)។",
+                vocab: ["열심히 (យ៉ាងខ្លាំង/យ៉ាងសកម្ម)", "공부하다 (រៀន)"]
+            },
+            {
+                type: 'culture',
+                korean: "'아이스 아메리카노'를 줄여서 무엇이라고 합니까?",
+                khmer: "តើកាហ្វេ 'Ice Americano' បើកាត់ខ្លីហៅថាអ្វី?",
+                choices: ["아아", "아메", "아이", "아카"],
+                choicesKh: ["អា-អា", "អា-ម៉េ", "អា-អ៊ី", "អា-ខា"],
+                correct: 0,
+                explanation: "아이스 아메리카노 -> 아아 (A-A)។",
+                vocab: ["아이스 (ទឹកកក/Ice)", "아메리카노 (កាហ្វេអាមេរិកាណូ)"]
+            },
+            {
+                type: 'culture',
+                korean: "'엄마와 아빠'를 줄여서 무엇이라고 합니까?",
+                khmer: "តើពាក្យ 'ម៉ាក់ និងប៉ា' បើកាត់ខ្លីហៅថាអ្វី?",
+                choices: ["엄빠", "마빠", "엄아", "빠마"],
+                choicesKh: ["អុម-ប៉ា", "ម៉ា-ប៉ា", "អុម-អា", "ប៉ា-ម៉ា"],
+                correct: 0,
+                explanation: "엄마 + 아빠 -> 엄빠 (Eom-ppa)។",
+                vocab: ["엄마 (ម៉ាក់)", "아빠 (ប៉ា)"]
+            },
+            {
+                type: 'culture',
+                korean: "'생일 파티'를 줄여서 무엇이라고 합니까?",
+                khmer: "តើពាក្យ 'កម្មវិធីខួបកំណើត' បើកាត់ខ្លីហៅថាអ្វី?",
+                choices: ["생파", "생일", "일파", "파티"],
+                choicesKh: ["សេង-ផា", "សេង-អ៊ីល", "អ៊ីល-ផា", "ផា-ធី"],
+                correct: 0,
+                explanation: "생일 파티 -> 생파 (Saeng-pa)។",
+                vocab: ["생일 (ថ្ងៃខួបកំណើត)", "파티 (កម្មវិធីជប់លៀង)"]
+            }
+        ];
+
+        const quizManager = {
+            currentIndex: 0,
+            score: 0,
+            userAnswers: [],
+            isAnswered: false,
+            powerUps: { translateQ: false, fiftyFifty: false, translateChoices: false },
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.userAnswers = new Array(QUESTIONS.length).fill(null);
+                this.renderQuestion();
+            },
+
+            renderQuestion() {
+                this.isAnswered = false;
+                const q = QUESTIONS[this.currentIndex];
+                
+                document.getElementById('current-question-num').innerText = this.currentIndex + 1;
+                document.getElementById('progress-bar').style.width = ((this.currentIndex + 1) / QUESTIONS.length * 100) + '%';
+                document.getElementById('question-text').innerText = q.korean;
+                document.getElementById('question-translation').innerText = q.khmer;
+                document.getElementById('question-translation').classList.add('hidden');
+                
+                const badges = { vocab: 'ពាក្យសព្ទ', grammar: 'វេយ្យាករណ៍', reading: 'ការអានយល់ន័យ', culture: 'វប្បធម៌កូរ៉េ' };
+                document.getElementById('category-badge').innerText = badges[q.type] || 'KIIP Level 1';
+
+                const readingEl = document.getElementById('reading-content');
+                if (q.reading && q.reading.trim() !== "") {
+                    readingEl.innerText = q.reading;
+                    readingEl.classList.remove('hidden');
+                } else {
+                    readingEl.classList.add('hidden');
+                }
+
+                const container = document.getElementById('choices-container');
+                container.innerHTML = '';
+                q.choices.forEach((choice, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn w-full p-4 rounded-2xl text-left korean flex flex-col gap-1 bg-white shadow-sm border-2 border-gray-100';
+                    btn.innerHTML = `
+                        <span class="font-bold text-gray-700">${index + 1}. ${choice}</span>
+                        <span class="khmer-choice text-xs text-indigo-500 hidden font-medium italic">${q.choicesKh[index]}</span>
+                    `;
+                    btn.onclick = () => this.checkAnswer(index);
+                    container.appendChild(btn);
+                });
+
+                document.getElementById('feedback-section').classList.add('hidden');
+                this.updatePowerUpUI();
+            },
+
+            updatePowerUpUI() {
+                ['tq', '50', 'tc'].forEach(id => {
+                    const btn = document.getElementById('btn-power-' + id);
+                    btn.disabled = this.isAnswered;
+                });
+            },
+
+            usePowerUp(type) {
+                if (this.isAnswered) return;
+                const q = QUESTIONS[this.currentIndex];
+                
+                if (type === 'translateQ') {
+                    document.getElementById('question-translation').classList.remove('hidden');
+                } else if (type === 'fiftyFifty') {
+                    const btns = document.querySelectorAll('.choice-btn');
+                    let count = 0;
+                    btns.forEach((btn, i) => {
+                        if (i !== q.correct && count < 2) {
+                            btn.style.opacity = '0.3';
+                            btn.disabled = true;
+                            count++;
+                        }
+                    });
+                } else if (type === 'translateChoices') {
+                    document.querySelectorAll('.khmer-choice').forEach(el => el.classList.remove('hidden'));
+                }
+                
+                document.getElementById('btn-power-' + (type === 'translateQ' ? 'tq' : type === 'fiftyFifty' ? '50' : 'tc')).disabled = true;
+            },
+
+            checkAnswer(index) {
+                if (this.isAnswered) return;
+                this.isAnswered = true;
+                const q = QUESTIONS[this.currentIndex];
+                const isCorrect = index === q.correct;
+                this.userAnswers[this.currentIndex] = index;
+                
+                if (isCorrect) {
+                    this.score++;
+                    document.getElementById('score-display').innerText = this.score;
+                }
+
+                this.showFeedback(isCorrect);
+            },
+
+            showFeedback(isCorrect) {
+                const q = QUESTIONS[this.currentIndex];
+                const btns = document.querySelectorAll('.choice-btn');
+                
+                btns.forEach((btn, i) => {
+                    btn.disabled = true;
+                    if (i === q.correct) btn.classList.add('correct');
+                    else if (i === this.userAnswers[this.currentIndex]) btn.classList.add('wrong');
+                });
+
+                const alert = document.getElementById('feedback-alert');
+                const msg = document.getElementById('feedback-msg');
+                const icon = document.getElementById('feedback-icon');
+                
+                if (isCorrect) {
+                    alert.className = 'p-4 rounded-2xl flex items-center gap-4 mb-4 bg-green-100 text-green-700 border border-green-200';
+                    msg.innerText = 'ត្រឹមត្រូវ! (Correct)';
+                    icon.className = 'fas fa-check-circle text-green-600';
+                } else {
+                    alert.className = 'p-4 rounded-2xl flex items-center gap-4 mb-4 bg-red-100 text-red-700 border border-red-200';
+                    msg.innerText = 'មិនត្រឹមត្រូវទេ! (Incorrect)';
+                    icon.className = 'fas fa-times-circle text-red-600';
+                }
+
+                document.getElementById('question-translation').classList.remove('hidden');
+                document.querySelectorAll('.khmer-choice').forEach(el => el.classList.remove('hidden'));
+
+                const explanationEl = document.getElementById('explanation-content');
+                let vocabHtml = q.vocab && q.vocab.length > 0 ? `
+                    <div class="mt-4 p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
+                        <p class="text-[10px] font-black text-indigo-400 uppercase mb-3 tracking-widest">ពាក្យសព្ទគន្លឹះ (Keywords):</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            ${q.vocab.map(v => `<div class="text-xs text-gray-600 flex items-center gap-1"><span class="w-1 h-1 bg-indigo-300 rounded-full"></span>${v}</div>`).join('')}
+                        </div>
+                    </div>
+                ` : '';
+
+                explanationEl.innerHTML = `<p class="text-gray-700 font-medium leading-relaxed">${q.explanation}</p>${vocabHtml}`;
+                document.getElementById('feedback-section').classList.remove('hidden');
+                document.getElementById('feedback-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            },
+
+            next() {
+                if (this.currentIndex < QUESTIONS.length - 1) {
+                    this.currentIndex++;
+                    this.renderQuestion();
+                    window.scrollTo(0, 0);
+                } else {
+                    this.showResults();
+                }
+            },
+
+            showResults() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('final-score').innerText = this.score;
+                
+                const ratio = this.score / QUESTIONS.length;
+                let msg = ratio >= 0.8 ? "អស្ចារ្យណាស់! អ្នកពិតជាយល់ដឹងច្បាស់ពីមេរៀននេះ។" : (ratio >= 0.5 ? "ល្អបង្គួរ! ព្យាយាមរំលឹកមេរៀនបន្ថែម។" : "កុំអាក់អន់ចិត្តអី ព្យាយាមរៀនពាក្យសព្ទបន្ថែមទៀតណា៎!");
+                document.getElementById('result-msg').innerText = msg;
+            },
+
+            reviewMode() {
+                this.currentIndex = 0;
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.renderReviewQuestion();
+            },
+
+            renderReviewQuestion() {
+                this.renderQuestion();
+                this.isAnswered = true;
+                this.showFeedback(this.userAnswers[this.currentIndex] === QUESTIONS[this.currentIndex].correct);
+            },
+
+            playAudio() {
+                const q = QUESTIONS[this.currentIndex];
+                const text = q.korean + (q.reading ? ". " + q.reading : "");
+                const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=ko&client=tw-ob`;
+                const audio = new Audio(url);
+                audio.play().catch(() => {
+                    const msg = new SpeechSynthesisUtterance(text);
+                    msg.lang = 'ko-KR';
+                    msg.rate = 0.9;
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            quit() {
+                if (confirm("តើអ្នកពិតជាចង់ចាកចេញពីការតេស្តមែនទេ?")) location.reload();
+            }
+        };
+    </script>
+</body>
+</html>
